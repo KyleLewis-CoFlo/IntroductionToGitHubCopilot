@@ -142,3 +142,28 @@ footer {
   padding: 20px;
   color: #666;
 }
+
+.participants-title {
+  margin-top: 10px;
+  margin-bottom: 6px;
+  color: #1a237e;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.participants-list {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 0 0 10px 0;
+  color: #444;
+  font-size: 0.9rem;
+}
+
+.participant-item {
+  padding: 4px 0;
+  border-bottom: 1px dashed #eee;
+}
+
+.participant-item:last-child {
+  border-bottom: none;
+}
