@@ -26,7 +26,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const participantsHtml = (details.participants && details.participants.length > 0)
           ? `<p class="participants-title"><strong>Participants (${details.participants.length}):</strong></p>
              <ul class="participants-list">
-               ${details.participants.map(p => `<li class="participant-item">${p}</li>`).join("")}
+               ${details.participants.map(p => `
+                 <li class="participant-item">
+                   <span class="participant-email">${p}</span>
+                   <button class="delete-participant" data-activity="${encodeURIComponent(name)}" data-email="${encodeURIComponent(p)}" aria-label="Unregister ${p}">\u2716</button>
+                 </li>
+               `).join("")}
              </ul>`
           : `<p class="info">No participants yet</p>`;
 
@@ -73,6 +78,8 @@ document.addEventListener("DOMContentLoaded", () => {
         messageDiv.textContent = result.message;
         messageDiv.className = "success";
         signupForm.reset();
+        // Refresh activities so the new participant appears without manual reload
+        fetchActivities();
       } else {
         messageDiv.textContent = result.detail || "An error occurred";
         messageDiv.className = "error";
@@ -89,6 +96,46 @@ document.addEventListener("DOMContentLoaded", () => {
       messageDiv.className = "error";
       messageDiv.classList.remove("hidden");
       console.error("Error signing up:", error);
+    }
+  });
+
+  // Delegated handler for unregistering participants
+  activitiesList.addEventListener("click", async (event) => {
+    const btn = event.target.closest && event.target.closest('.delete-participant');
+    if (!btn) return;
+
+    const activity = decodeURIComponent(btn.getAttribute('data-activity'));
+    const email = decodeURIComponent(btn.getAttribute('data-email'));
+
+    if (!activity || !email) return;
+
+    try {
+      const response = await fetch(`/activities/${encodeURIComponent(activity)}/unregister?email=${encodeURIComponent(email)}`, {
+        method: 'POST'
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        messageDiv.textContent = result.message;
+        messageDiv.className = 'success';
+        messageDiv.classList.remove('hidden');
+        // Refresh activities to reflect removal
+        fetchActivities();
+      } else {
+        messageDiv.textContent = result.detail || 'Failed to unregister participant';
+        messageDiv.className = 'error';
+        messageDiv.classList.remove('hidden');
+      }
+
+      // Hide message after 5 seconds
+      setTimeout(() => messageDiv.classList.add('hidden'), 5000);
+    } catch (err) {
+      console.error('Error unregistering participant:', err);
+      messageDiv.textContent = 'Failed to unregister. Please try again.';
+      messageDiv.className = 'error';
+      messageDiv.classList.remove('hidden');
+      setTimeout(() => messageDiv.classList.add('hidden'), 5000);
     }
   });
 
